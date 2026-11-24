@@ -1,0 +1,40 @@
+{
+    "name": "vulnshop/vulnshop",
+    "type": "project",
+    "description": "Intentionally vulnerable Laravel application for cybersecurity lab training",
+    "require": {
+        "php": "^8.2",
+        "laravel/framework": "^10.0",
+        "guzzlehttp/guzzle": "7.4.0",
+        "phpmailer/phpmailer": "6.5.0"
+    },
+    "require-dev": {},
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ]
+    }
+}
