@@ -9,63 +9,103 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Users - passwords stored as md5 intentionally
-        DB::table('users')->insert([
-            [
-                'id' => 1,
-                'name' => 'Admin',
-                'email' => 'admin@vulnshop.test',
-                'password' => md5('admin123'),
-                'is_admin' => true,
-                'api_token' => 'admin-secret-token-123',
-                'balance' => 10000.00,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'id' => 2,
-                'name' => 'Alice',
-                'email' => 'alice@vulnshop.test',
-                'password' => md5('password'),
-                'is_admin' => false,
-                'api_token' => 'alice-token-456',
-                'balance' => 500.00,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'id' => 3,
-                'name' => 'Bob',
-                'email' => 'bob@vulnshop.test',
-                'password' => md5('123456'),
-                'is_admin' => false,
-                'api_token' => 'bob-token-789',
-                'balance' => 250.00,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-        ]);
+        $hasUsers = DB::table('users')->exists();
 
-        // Products
+        // Users - passwords stored as md5 intentionally
+        if (!$hasUsers) {
+            DB::table('users')->insert([
+                [
+                    'id' => 1,
+                    'name' => 'Admin',
+                    'email' => 'admin@vulnshop.test',
+                    'password' => md5('admin123'),
+                    'is_admin' => true,
+                    'api_token' => 'admin-secret-token-123',
+                    'balance' => 10000.00,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'id' => 2,
+                    'name' => 'Alice',
+                    'email' => 'alice@vulnshop.test',
+                    'password' => md5('password'),
+                    'is_admin' => false,
+                    'api_token' => 'alice-token-456',
+                    'balance' => 500.00,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+                [
+                    'id' => 3,
+                    'name' => 'Bob',
+                    'email' => 'bob@vulnshop.test',
+                    'password' => md5('123456'),
+                    'is_admin' => false,
+                    'api_token' => 'bob-token-789',
+                    'balance' => 250.00,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ],
+            ]);
+        }
+
+        // Sample products use local assets from public/images/products.
         $products = [
-            ['name' => 'Wireless Bluetooth Headphones', 'price' => 79.99, 'description' => 'Premium wireless headphones with active noise cancellation and 30-hour battery life. Crystal clear audio for music and calls.', 'category' => 'Electronics', 'image' => null],
-            ['name' => 'USB-C Hub Adapter', 'price' => 45.50, 'description' => '7-in-1 USB-C hub with HDMI, USB 3.0, SD card reader, and 100W power delivery. Perfect for laptops and tablets.', 'category' => 'Accessories', 'image' => null],
-            ['name' => 'Mechanical Keyboard', 'price' => 129.99, 'description' => 'RGB mechanical keyboard with Cherry MX Blue switches, full NKRO, and aluminum frame. Built for gaming and typing.', 'category' => 'Electronics', 'image' => null],
-            ['name' => '27" 4K Monitor', 'price' => 449.99, 'description' => 'IPS 4K UHD monitor with 99% sRGB, HDR400, USB-C connectivity, and adjustable stand. Ideal for creative professionals.', 'category' => 'Electronics', 'image' => null],
-            ['name' => 'Portable SSD 1TB', 'price' => 89.99, 'description' => 'Ultra-fast portable SSD with 1050MB/s read speed, USB 3.2 Gen 2, and shock-resistant design. Store and transfer files with ease.', 'category' => 'Storage', 'image' => null],
-            ['name' => 'Webcam HD 1080p', 'price' => 59.99, 'description' => 'Full HD webcam with autofocus, dual microphones, and privacy cover. Perfect for video calls and streaming.', 'category' => 'Electronics', 'image' => null],
-            ['name' => 'Gaming Mouse', 'price' => 34.99, 'description' => 'Ergonomic gaming mouse with 16000 DPI sensor, 7 programmable buttons, and RGB lighting. Precision for competitive gaming.', 'category' => 'Accessories', 'image' => null],
-            ['name' => 'Laptop Stand', 'price' => 29.99, 'description' => 'Adjustable aluminum laptop stand with ventilated design. Improves posture and reduces neck strain. Compatible with all laptops.', 'category' => 'Accessories', 'image' => null],
-            ['name' => 'LED Desk Lamp', 'price' => 24.99, 'description' => 'Smart LED desk lamp with 5 color modes, touch dimming, USB charging port, and memory function. Eye-care technology.', 'category' => 'Home', 'image' => null],
-            ['name' => 'Phone Charger Cable', 'price' => 12.99, 'description' => 'Braided USB-C to USB-C fast charging cable, 6ft, 100W PD, compatible with all USB-C devices. Durable and reliable.', 'category' => 'Accessories', 'image' => null],
+            ['name' => 'Studio Headphones', 'price' => 79.99, 'description' => 'Wireless headphones with soft cushions, balanced sound, and a lightweight build for work or downtime.', 'category' => 'Electronics'],
+            ['name' => 'USB-C Hub Compact', 'price' => 45.50, 'description' => 'A compact hub with essential ports for modern laptops. Its aluminum body keeps your setup clean and simple.', 'category' => 'Accessories'],
+            ['name' => 'Keyboard Mechanical', 'price' => 129.99, 'description' => 'A mechanical keyboard with a sturdy frame, responsive keys, and a comfortable layout for all-day typing.', 'category' => 'Electronics'],
+            ['name' => 'Monitor Studio 27', 'price' => 449.99, 'description' => 'A 27-inch monitor with a crisp panel and minimalist design for a more focused workspace.', 'category' => 'Electronics'],
+            ['name' => 'Portable SSD 1 TB', 'price' => 89.99, 'description' => 'High-speed external storage in a compact body that is easy to take anywhere.', 'category' => 'Storage'],
+            ['name' => 'Webcam Full HD', 'price' => 59.99, 'description' => 'A Full HD webcam with autofocus and a practical stand for meetings and video calls.', 'category' => 'Electronics'],
+            ['name' => 'Mouse Ergonomis', 'price' => 34.99, 'description' => 'An ergonomic shape and precise movement help keep everyday work comfortable.', 'category' => 'Accessories'],
+            ['name' => 'Laptop Stand Aluminium', 'price' => 29.99, 'description' => 'An aluminum laptop stand with a comfortable viewing angle and an open design that frees up desk space.', 'category' => 'Accessories'],
+            ['name' => 'Lampu Meja Arc', 'price' => 54.00, 'description' => 'A desk lamp with a simple silhouette and warm light for a reading corner or workspace.', 'category' => 'Home'],
+            ['name' => 'Headphones Everyday', 'price' => 68.00, 'description' => 'Lightweight headphones with simple controls and cushioned ear cups for the daily commute.', 'category' => 'Electronics'],
+            ['name' => 'USB-C Hub Travel', 'price' => 39.00, 'description' => 'A small multiport hub that expands laptop connectivity wherever you work.', 'category' => 'Accessories'],
+            ['name' => 'Keyboard Low Profile', 'price' => 96.00, 'description' => 'A low-profile keyboard with a clean key layout and a quiet typing experience.', 'category' => 'Electronics'],
+            ['name' => 'Monitor Desk View', 'price' => 329.00, 'description' => 'A modern work display with slim bezels that keeps your desk feeling open.', 'category' => 'Electronics'],
+            ['name' => 'SSD Pocket 512 GB', 'price' => 64.00, 'description' => 'A tiny portable drive for carrying documents, photos, and important projects.', 'category' => 'Storage'],
+            ['name' => 'Webcam Focus', 'price' => 72.00, 'description' => 'A practical webcam with a clear picture for everyday work calls.', 'category' => 'Electronics'],
+            ['name' => 'Mouse Quiet Click', 'price' => 27.50, 'description' => 'A quiet wireless mouse with a shape that feels comfortable over long sessions.', 'category' => 'Accessories'],
+            ['name' => 'Stand Aluminium Fold', 'price' => 36.00, 'description' => 'A lightweight folding stand that makes it easy to adjust your laptop position.', 'category' => 'Accessories'],
+            ['name' => 'Lampu Kerja Soft Glow', 'price' => 47.00, 'description' => 'Soft desk lighting for a comfortable routine from morning to evening.', 'category' => 'Home'],
+            ['name' => 'Headphones Cloud', 'price' => 82.00, 'description' => 'Detailed sound and lightweight comfort in a clean design that fits any setup.', 'category' => 'Electronics'],
+            ['name' => 'USB-C Hub Studio', 'price' => 52.00, 'description' => 'An aluminum hub that brings your work devices together with a tidy single connection.', 'category' => 'Accessories'],
+            ['name' => 'Keyboard Form', 'price' => 118.00, 'description' => 'A mechanical keyboard with a solid feel and a simple shape for a modern desk.', 'category' => 'Electronics'],
+            ['name' => 'Monitor Quiet 24', 'price' => 279.00, 'description' => 'A versatile monitor with a clean look, made for a home workspace.', 'category' => 'Electronics'],
+            ['name' => 'SSD Carry 2 TB', 'price' => 139.00, 'description' => 'Generous storage in a compact portable drive for projects and archives.', 'category' => 'Storage'],
+            ['name' => 'Webcam Desk Mini', 'price' => 49.00, 'description' => 'A compact webcam with simple setup for clearer video calls.', 'category' => 'Electronics'],
+            ['name' => 'Mouse Daily', 'price' => 22.00, 'description' => 'An everyday mouse with a balanced shape and smooth tracking across common surfaces.', 'category' => 'Accessories'],
+            ['name' => 'Laptop Stand Rise', 'price' => 31.00, 'description' => 'A lightweight desk stand that helps position your screen at a more comfortable height.', 'category' => 'Accessories'],
+            ['name' => 'Lampu Studio Mini', 'price' => 42.00, 'description' => 'A compact desk lamp with a contemporary shape and a warm glow.', 'category' => 'Home'],
+            ['name' => 'Headphones Form', 'price' => 91.00, 'description' => 'Premium headphones with clean lines and rich sound for focused listening.', 'category' => 'Electronics'],
+            ['name' => 'USB-C Hub Desk', 'price' => 48.00, 'description' => 'A versatile hub with an easy-to-reach port layout for your desk.', 'category' => 'Accessories'],
+            ['name' => 'Keyboard Studio', 'price' => 143.00, 'description' => 'A mechanical keyboard built for long work sessions with a solid construction.', 'category' => 'Electronics'],
+            ['name' => 'Monitor Wide Desk', 'price' => 389.00, 'description' => 'A wide display that brings a spacious, refined feel to your digital workspace.', 'category' => 'Electronics'],
+            ['name' => 'SSD Pocket 1 TB', 'price' => 99.00, 'description' => 'High-capacity storage in a pocket-sized drive for everyday files.', 'category' => 'Storage'],
+            ['name' => 'Webcam Light', 'price' => 68.00, 'description' => 'A webcam with a natural picture for meetings and remote conversations.', 'category' => 'Electronics'],
+            ['name' => 'Mouse Studio', 'price' => 39.00, 'description' => 'A precise mouse with a smooth silhouette that stays comfortable all day.', 'category' => 'Accessories'],
+            ['name' => 'Stand Desk', 'price' => 34.00, 'description' => 'A stable aluminum stand that gives your desk surface more room.', 'category' => 'Accessories'],
+            ['name' => 'Lampu Arc', 'price' => 58.00, 'description' => 'A desk lamp with a sculptural shape and soft light for quiet evenings.', 'category' => 'Home'],
+        ];
+
+        $productImages = [
+            'images/products/headphones.png', 'images/products/usb-hub.png', 'images/products/keyboard.png',
+            'images/products/monitor.png', 'images/products/ssd.png', 'images/products/webcam.png',
+            'images/products/mouse.png', 'images/products/laptop-stand.png', 'images/products/desk-lamp.png',
         ];
 
         foreach ($products as $i => $product) {
-            DB::table('products')->insert(array_merge($product, [
-                'id' => $i + 1,
+            DB::table('products')->updateOrInsert(['id' => $i + 1], array_merge($product, [
+                'image' => $productImages[$i % count($productImages)],
                 'created_at' => now(),
                 'updated_at' => now(),
             ]));
+        }
+
+        if ($hasUsers) {
+            return;
         }
 
         // Posts
