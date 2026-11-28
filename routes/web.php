@@ -61,6 +61,7 @@ Route::post('/webhook', [ToolController::class, 'webhook']);
 // Upload - unrestricted
 Route::get('/upload', [UploadController::class, 'form']);
 Route::post('/upload', [UploadController::class, 'upload']);
+Route::post('/upload/delete', [UploadController::class, 'deleteSelected']);
 
 // Transfer - CSRF disabled
 Route::get('/transfer', [TransferController::class, 'form']);

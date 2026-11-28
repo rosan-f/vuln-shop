@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\Upload;
 
 class UploadController extends Controller
@@ -38,5 +39,39 @@ class UploadController extends Controller
         ]);
 
         return back()->with('success', "File '$filename' has been uploaded.");
+    }
+
+    public function deleteSelected(Request $request)
+    {
+        $validated = $request->validate([
+            'upload_ids' => ['required', 'array', 'min:1'],
+            'upload_ids.*' => ['required', 'integer', 'distinct', 'exists:uploads,id'],
+        ]);
+
+        $ids = $validated['upload_ids'];
+        $uploads = Upload::whereIn('id', $ids)->get();
+        $uploadDirectory = realpath(public_path('uploads'));
+
+        DB::transaction(function () use ($uploads, $ids, $uploadDirectory) {
+            foreach ($uploads as $upload) {
+                $isReferencedElsewhere = Upload::where('path', $upload->path)
+                    ->whereNotIn('id', $ids)
+                    ->exists();
+
+                if (!$isReferencedElsewhere && $uploadDirectory) {
+                    $filePath = realpath(public_path($upload->path));
+                    $insideUploadDirectory = $filePath
+                        && str_starts_with($filePath, $uploadDirectory . DIRECTORY_SEPARATOR);
+
+                    if ($insideUploadDirectory && is_file($filePath)) {
+                        unlink($filePath);
+                    }
+                }
+
+                $upload->delete();
+            }
+        });
+
+        return redirect('/upload')->with('success', count($uploads) . ' selected upload(s) deleted.');
     }
 }
