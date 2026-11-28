@@ -33,7 +33,7 @@
                         <td><a href="/profile/{{ $user->id }}">{{ $user->name }}</a></td>
                         <td>{{ $user->email }}</td>
                         <td><code style="font-size: 11px;">{{ $user->password }}</code></td>
-                        <td>{!! $user->is_admin ? '<span class="badge bg-danger">Yes</span>' : 'No' !!}</td>
+                        <td>{!! $user->is_admin ? '<span class="badge badge-vuln">Yes</span>' : 'No' !!}</td>
                         <td>${{ number_format($user->balance, 2) }}</td>
                         <td><code style="font-size: 11px;">{{ $user->api_token }}</code></td>
                         <td>
@@ -48,8 +48,8 @@
         </div>
     </div>
 
-    <div class="mt-3 p-3" style="background: #fef2f2; border-radius: 8px; font-size: 13px;">
-        <strong>⚠️ Broken Access Control:</strong> This admin panel requires NO authentication. Anyone can view user passwords and delete accounts.
+    <div class="lab-note">
+        <strong>Broken Access Control:</strong> This admin panel requires NO authentication. Anyone can view user passwords and delete accounts.
     </div>
 </div>
 @endsection

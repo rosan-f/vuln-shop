@@ -1,33 +1,19 @@
 @extends('layouts.app')
-@section('title', 'Forgot Password')
+@section('title', 'Reset Password')
 
 @section('content')
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card border-0 shadow-sm" style="border-radius: 16px;">
-                <div class="card-body p-5">
-                    <h2 class="text-center mb-1" style="font-weight: 700;">Reset Password</h2>
-                    <p class="text-center text-muted mb-4">Enter your email to receive a reset link</p>
-
-                    <form method="POST" action="/forgot-password">
-                        <div class="mb-3">
-                            <label class="form-label fw-medium">Email</label>
-                            <input type="email" name="email" class="form-control" style="border-radius: 8px; padding: 10px 14px;" required>
-                        </div>
-                        <button type="submit" class="btn btn-vs-primary w-100 mb-3">Send Reset Link</button>
-                    </form>
-
-                    <p class="text-center" style="font-size: 14px;">
-                        <a href="/login">Back to login</a>
-                    </p>
-
-                    <div class="mt-3 p-3" style="background: #fef2f2; border-radius: 8px; font-size: 13px;">
-                        <strong>⚠️ Vuln Note:</strong> Reset token is <code>md5(email)</code> — predictable! Also vulnerable to Host header injection.
-                    </div>
-                </div>
-            </div>
+<section class="form-shell">
+    <div class="section-label">ACCOUNT SUPPORT</div>
+    <h1>Reset your password.</h1>
+    <p class="text-secondary mb-4">Enter the email address associated with your account.</p>
+    <form method="POST" action="/forgot-password">
+        <div class="mb-3">
+            <label class="form-label" for="email">Email address</label>
+            <input id="email" type="email" name="email" class="form-control" autocomplete="email" required>
         </div>
-    </div>
-</div>
+        <button type="submit" class="btn-vs-primary w-100 mb-3">Send reset link</button>
+    </form>
+    <p class="small text-center"><a href="/login">Back to log in</a></p>
+    <aside class="lab-note"><strong>Security lab note</strong><br>This password reset flow is included as part of the training environment.</aside>
+</section>
 @endsection

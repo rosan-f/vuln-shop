@@ -5,7 +5,7 @@
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-8">
-            <h1 style="font-size: 28px; font-weight: 700;">🏓 Ping Tool</h1>
+            <h1 style="font-size: 28px; font-weight: 700;">Ping Tool</h1>
             <p class="text-muted mb-4">Test network connectivity to a host</p>
 
             <div class="card border-0 shadow-sm" style="border-radius: 16px;">
@@ -24,8 +24,8 @@
                 </div>
             </div>
 
-            <div class="mt-3 p-3" style="background: #fef2f2; border-radius: 8px; font-size: 13px;">
-                <strong>⚠️ Command Injection:</strong> Try these payloads:
+            <div class="lab-note">
+                <strong>Command Injection:</strong> Try these payloads:
                 <ul class="mb-0 mt-1">
                     <li><code>127.0.0.1; id</code></li>
                     <li><code>127.0.0.1; cat /etc/passwd</code></li>

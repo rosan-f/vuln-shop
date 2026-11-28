@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Profile - ' . $user->name)
+@section('title', 'Profile — ' . $user->name)
 
 @section('content')
 <div class="container py-5">
@@ -7,19 +7,19 @@
         <div class="col-md-4">
             <div class="card border-0 shadow-sm" style="border-radius: 16px;">
                 <div class="card-body p-4 text-center">
-                    <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 32px; margin: 0 auto 16px;">
+                    <div class="profile-avatar">
                         {{ substr($user->name, 0, 1) }}
                     </div>
                     <h4 class="fw-bold">{{ $user->name }}</h4>
                     <p class="text-muted">{{ $user->email }}</p>
                     @if($user->is_admin)
-                        <span class="badge bg-danger">Admin</span>
+                        <span class="badge badge-vuln">Admin</span>
                     @endif
                     <hr>
                     <div class="text-start" style="font-size: 14px;">
                         <div class="mb-2"><strong>Balance:</strong> ${{ number_format($user->balance, 2) }}</div>
                         <div class="mb-2"><strong>API Token:</strong> <code>{{ $user->api_token }}</code></div>
-                        <div class="mb-2"><strong>Password (md5):</strong> <code>{{ $user->password }}</code></div>
+                        <div class="mb-2"><strong>Password (MD5):</strong> <code>{{ $user->password }}</code></div>
                         <div><strong>Member since:</strong> {{ $user->created_at?->format('M Y') ?? 'N/A' }}</div>
                     </div>
                 </div>
@@ -41,8 +41,8 @@
                 </div>
             </div>
 
-            <div class="mt-3 p-3" style="background: #fef2f2; border-radius: 8px; font-size: 13px;">
-                <strong>⚠️ IDOR:</strong> Change the ID in the URL to view other users' profiles, e.g., <code>/profile/1</code>, <code>/profile/2</code>, <code>/profile/3</code>
+            <div class="lab-note">
+                <strong>IDOR lab note:</strong> Change the ID in the URL to view other users' profiles, for example <code>/profile/1</code>, <code>/profile/2</code>, or <code>/profile/3</code>.
             </div>
         </div>
 
@@ -69,11 +69,11 @@
                                 <td>{{ $order->qty }}</td>
                                 <td>${{ number_format($order->total, 2) }}</td>
                                 <td>
-                                    <span class="badge {{ $order->status == 'completed' ? 'bg-success' : ($order->status == 'shipped' ? 'bg-info' : 'bg-warning') }}">
+                                    <span class="badge {{ $order->status == 'completed' ? 'bg-light text-dark border' : ($order->status == 'shipped' ? 'bg-light text-dark border' : 'bg-light text-dark border') }}">
                                         {{ ucfirst($order->status) }}
                                     </span>
                                 </td>
-                                <td><a href="/orders/{{ $order->id }}" style="font-size: 14px;">View →</a></td>
+                                <td><a href="/orders/{{ $order->id }}" style="font-size: 14px;">View </a></td>
                             </tr>
                             @endforeach
                         </tbody>

@@ -18,7 +18,7 @@
                 <p class="text-muted mb-4">
                     By {{ $post->user->name ?? 'Unknown' }} • {{ $post->created_at?->format('F d, Y') ?? 'Recently' }}
                 </p>
-                <div class="gradient-{{ ($post->id % 5) + 1 }}" style="height: 300px; border-radius: 16px; margin-bottom: 32px;"></div>
+                <img class="post-hero-image" src="{{ asset('images/products/monitor.png') }}" alt="Minimal monitor displayed in a soft studio setting" loading="lazy">
 
                 <div style="font-size: 16px; line-height: 1.8;">
                     {!! $post->body !!}
@@ -40,8 +40,8 @@
                         </div>
                         <button type="submit" class="btn btn-vs-primary">Post Comment</button>
                     </form>
-                    <div class="mt-2 p-2" style="background: #fef2f2; border-radius: 6px; font-size: 12px;">
-                        ⚠️ <strong>Stored XSS:</strong> Try <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code> or <code>&lt;img src=x onerror=alert('XSS')&gt;</code>
+                    <div class="lab-note mt-2">
+                        <strong>Stored XSS lab note:</strong> This comment form is part of the security training exercise.
                     </div>
                 </div>
             </div>
@@ -49,7 +49,7 @@
             <!-- Comments List -->
             @foreach($post->comments as $comment)
             <div class="d-flex gap-3 mb-4">
-                <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 14px; flex-shrink: 0;">
+                <div class="profile-avatar comment-avatar">
                     {{ substr($comment->user->name ?? '?', 0, 1) }}
                 </div>
                 <div style="flex: 1;">

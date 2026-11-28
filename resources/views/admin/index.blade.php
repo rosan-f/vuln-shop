@@ -8,7 +8,7 @@
             <h1 style="font-size: 28px; font-weight: 700;">Admin Dashboard</h1>
             <p class="text-muted mb-0">Manage your store</p>
         </div>
-        <span class="badge bg-danger" style="font-size: 13px; padding: 8px 16px;">⚠️ No Auth Required</span>
+        <span class="badge badge-vuln" style="font-size: 13px; padding: 8px 16px;"> No Auth Required</span>
     </div>
 
     <!-- Stats -->
@@ -52,7 +52,6 @@
         <div class="col-md-4">
             <a href="/admin/users" class="card border-0 shadow-sm text-decoration-none" style="border-radius: 12px;">
                 <div class="card-body p-4 text-center">
-                    <div style="font-size: 36px;">👥</div>
                     <h5 class="mt-2 fw-bold">Manage Users</h5>
                     <p class="text-muted mb-0" style="font-size: 14px;">View all users and passwords</p>
                 </div>
@@ -61,7 +60,6 @@
         <div class="col-md-4">
             <a href="/debug" class="card border-0 shadow-sm text-decoration-none" style="border-radius: 12px;">
                 <div class="card-body p-4 text-center">
-                    <div style="font-size: 36px;">🔧</div>
                     <h5 class="mt-2 fw-bold">Debug Info</h5>
                     <p class="text-muted mb-0" style="font-size: 14px;">View .env and configuration</p>
                 </div>
@@ -70,7 +68,6 @@
         <div class="col-md-4">
             <a href="/logs" class="card border-0 shadow-sm text-decoration-none" style="border-radius: 12px;">
                 <div class="card-body p-4 text-center">
-                    <div style="font-size: 36px;">📋</div>
                     <h5 class="mt-2 fw-bold">View Logs</h5>
                     <p class="text-muted mb-0" style="font-size: 14px;">Application log files</p>
                 </div>
@@ -101,7 +98,7 @@
                     <td>{{ $order->qty }}</td>
                     <td>${{ number_format($order->total, 2) }}</td>
                     <td>
-                        <span class="badge {{ $order->status == 'completed' ? 'bg-success' : ($order->status == 'shipped' ? 'bg-info' : 'bg-warning') }}">
+                        <span class="badge {{ $order->status == 'completed' ? 'bg-light text-dark border' : ($order->status == 'shipped' ? 'bg-light text-dark border' : 'bg-light text-dark border') }}">
                             {{ ucfirst($order->status) }}
                         </span>
                     </td>

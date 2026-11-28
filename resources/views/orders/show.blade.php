@@ -16,7 +16,7 @@
                 <div class="card-body p-5">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <h2 style="font-weight: 700;">Order #{{ $order->id }}</h2>
-                        <span class="badge {{ $order->status == 'completed' ? 'bg-success' : ($order->status == 'shipped' ? 'bg-info' : 'bg-warning') }}" style="font-size: 14px; padding: 8px 16px;">
+                        <span class="badge {{ $order->status == 'completed' ? 'bg-light text-dark border' : ($order->status == 'shipped' ? 'bg-light text-dark border' : 'bg-light text-dark border') }}" style="font-size: 14px; padding: 8px 16px;">
                             {{ ucfirst($order->status) }}
                         </span>
                     </div>
@@ -54,8 +54,8 @@
                 </div>
             </div>
 
-            <div class="mt-3 p-3" style="background: #fef2f2; border-radius: 8px; font-size: 13px;">
-                <strong>⚠️ IDOR:</strong> Change the order ID in the URL to view other users' orders: <code>/orders/1</code>, <code>/orders/2</code>, etc.
+            <div class="lab-note">
+                <strong>IDOR:</strong> Change the order ID in the URL to view other users' orders: <code>/orders/1</code>, <code>/orders/2</code>, etc.
             </div>
         </div>
     </div>

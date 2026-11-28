@@ -2,81 +2,51 @@
 @section('title', 'All Products')
 
 @section('content')
-<div class="container py-5">
-    <div class="mb-4">
-        <h1 style="font-size: 32px; font-weight: 700;">All Products</h1>
-        <p class="text-muted">Browse our complete collection</p>
-    </div>
-
-    <div class="row">
-        <!-- Sidebar Filters -->
-        <div class="col-md-3 d-none d-md-block">
-            <div class="mb-4">
-                <h6 class="fw-bold d-flex justify-content-between align-items-center">
-                    Categories <span>▾</span>
-                </h6>
-                <ul class="list-unstyled" style="font-size: 14px;">
-                    <li class="mb-1"><a href="/products" class="text-accent">All</a></li>
-                    <li class="mb-1"><a href="/products">Electronics</a></li>
-                    <li class="mb-1"><a href="/products">Accessories</a></li>
-                    <li class="mb-1"><a href="/products">Storage</a></li>
-                    <li class="mb-1"><a href="/products">Home</a></li>
-                </ul>
+<div class="container">
+    <header class="page-intro">
+        <div class="section-label">THE VULNSHOP COLLECTION</div>
+        <h1>All products</h1>
+        <p>Considered essentials for your workspace and everyday routine.</p>
+    </header>
+    <div class="catalog-layout">
+        <aside>
+            <div class="section-label mb-3">CATEGORIES</div>
+            <nav class="filter-list">
+                <a class="{{ !$category ? 'active' : '' }}" href="/products">All products</a>
+                @foreach($categories as $item)
+                    <a class="{{ $category === $item ? 'active' : '' }}" href="/products?category={{ urlencode($item) }}">{{ $item }}</a>
+                @endforeach
+            </nav>
+        </aside>
+        <section>
+            <div class="catalog-toolbar">
+                <span>{{ $products->count() }} products</span>
+                <form method="GET" action="/products">
+                    @if($category)<input type="hidden" name="category" value="{{ $category }}">@endif
+                    <select name="sort" aria-label="Sort products" onchange="this.form.submit()">
+                        <option value="featured" {{ $sort === 'featured' ? 'selected' : '' }}>Featured</option>
+                        <option value="newest" {{ $sort === 'newest' ? 'selected' : '' }}>Newest</option>
+                        <option value="price_asc" {{ $sort === 'price_asc' ? 'selected' : '' }}>Price: low to high</option>
+                        <option value="price_desc" {{ $sort === 'price_desc' ? 'selected' : '' }}>Price: high to low</option>
+                        <option value="name" {{ $sort === 'name' ? 'selected' : '' }}>Name: A–Z</option>
+                    </select>
+                </form>
             </div>
-            <hr>
-            <div class="mb-4">
-                <h6 class="fw-bold d-flex justify-content-between align-items-center">
-                    Price <span>▾</span>
-                </h6>
-                <div style="font-size: 14px;">
-                    <div class="form-check mb-1">
-                        <input class="form-check-input" type="checkbox" checked>
-                        <label class="form-check-label">All Prices</label>
-                    </div>
-                    <div class="form-check mb-1">
-                        <input class="form-check-input" type="checkbox">
-                        <label class="form-check-label">Under $50</label>
-                    </div>
-                    <div class="form-check mb-1">
-                        <input class="form-check-input" type="checkbox">
-                        <label class="form-check-label">$50 - $100</label>
-                    </div>
-                    <div class="form-check mb-1">
-                        <input class="form-check-input" type="checkbox">
-                        <label class="form-check-label">$100+</label>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Product Grid -->
-        <div class="col-md-9">
-            <div class="d-flex gap-3 mb-4" style="font-size: 14px;">
-                <span class="text-muted">Sort by:</span>
-                <a href="#" class="fw-bold">Featured</a>
-                <a href="#">Newest</a>
-                <a href="#">Price: Low to High</a>
-                <a href="#">Price: High to Low</a>
-                <a href="#">Name: A-Z</a>
-            </div>
-            <div class="row g-4">
-                @foreach($products as $i => $product)
-                <div class="col-6 col-lg-4">
-                    <div class="product-card">
-                        <a href="/products/{{ $product->id }}">
-                            <div class="product-img gradient-{{ ($i % 10) + 1 }}">
-                                <span>{{ ['🎧','🔌','⌨️','🖥️','💾','📷','🖱️','💻','💡','🔋'][$i % 10] }}</span>
-                            </div>
-                        </a>
+            <div class="product-grid">
+                @forelse($products as $product)
+                    <article class="product-card">
+                        <a href="/products/{{ $product->id }}" class="product-img" aria-label="View {{ $product->name }}"><img src="{{ asset($product->image) }}" alt="{{ $product->name }}" loading="lazy"></a>
                         <div class="card-body">
+                            <div class="product-category">{{ $product->category }}</div>
                             <a href="/products/{{ $product->id }}" class="product-name">{{ $product->name }}</a>
                             <div class="product-price">${{ number_format($product->price, 2) }}</div>
                         </div>
-                    </div>
-                </div>
-                @endforeach
+                    </article>
+                @empty
+                    <p>There are no products in this category yet.</p>
+                @endforelse
             </div>
-        </div>
+        </section>
     </div>
 </div>
 @endsection

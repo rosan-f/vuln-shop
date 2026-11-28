@@ -1,51 +1,33 @@
 @extends('layouts.app')
-@section('title', 'Register')
+@section('title', 'Create Account')
 
 @section('content')
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card border-0 shadow-sm" style="border-radius: 16px;">
-                <div class="card-body p-5">
-                    <h2 class="text-center mb-1" style="font-weight: 700;">Create account</h2>
-                    <p class="text-center text-muted mb-4">Join VulnShop today</p>
-
-                    @if($errors->any())
-                        <div class="alert alert-danger" style="border-radius: 8px;">
-                            @foreach($errors->all() as $error)
-                                <div>{{ $error }}</div>
-                            @endforeach
-                        </div>
-                    @endif
-
-                    <form method="POST" action="/register">
-                        <div class="mb-3">
-                            <label class="form-label fw-medium">Name</label>
-                            <input type="text" name="name" class="form-control" style="border-radius: 8px; padding: 10px 14px;" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-medium">Email</label>
-                            <input type="email" name="email" class="form-control" style="border-radius: 8px; padding: 10px 14px;" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-medium">Password</label>
-                            <input type="password" name="password" class="form-control" style="border-radius: 8px; padding: 10px 14px;" required>
-                            <small class="text-muted">Minimum 1 character (weak policy intentionally)</small>
-                        </div>
-                        <!-- Mass assignment: hidden is_admin field can be injected -->
-                        <button type="submit" class="btn btn-vs-primary w-100 mb-3">Create Account</button>
-                    </form>
-
-                    <p class="text-center" style="font-size: 14px;">
-                        Already have an account? <a href="/login" class="text-accent">Sign in</a>
-                    </p>
-
-                    <div class="mt-3 p-3" style="background: #fef2f2; border-radius: 8px; font-size: 13px;">
-                        <strong>⚠️ Vuln Note:</strong> Mass assignment is enabled. Try adding <code>is_admin=1</code> to the form data to register as admin.
-                    </div>
-                </div>
-            </div>
+<section class="form-shell">
+    <div class="section-label">GET STARTED</div>
+    <h1>Create an account.</h1>
+    <p class="text-secondary mb-4">Join VulnShop.</p>
+    @if($errors->any())
+        <div class="alert alert-danger" role="alert">
+            @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
         </div>
-    </div>
-</div>
+    @endif
+    <form method="POST" action="/register">
+        <div class="mb-3">
+            <label class="form-label" for="name">Name</label>
+            <input id="name" type="text" name="name" class="form-control" autocomplete="name" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="email">Email address</label>
+            <input id="email" type="email" name="email" class="form-control" autocomplete="email" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="password">Password</label>
+            <input id="password" type="password" name="password" class="form-control" autocomplete="new-password" required>
+            <small class="text-secondary">Minimum 1 character in this training environment.</small>
+        </div>
+        <button type="submit" class="btn-vs-primary w-100 mb-3">Create account</button>
+    </form>
+    <p class="small text-center">Already have an account? <a class="text-accent" href="/login">Log in</a></p>
+    <aside class="lab-note"><strong>Mass assignment lab note</strong><br>This form is part of the mass assignment training exercise.</aside>
+</section>
 @endsection

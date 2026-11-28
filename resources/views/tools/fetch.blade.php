@@ -5,7 +5,7 @@
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-8">
-            <h1 style="font-size: 28px; font-weight: 700;">🌐 Fetch URL</h1>
+            <h1 style="font-size: 28px; font-weight: 700;">Fetch URL</h1>
             <p class="text-muted mb-4">Fetch and display content from a URL</p>
 
             <div class="card border-0 shadow-sm" style="border-radius: 16px;">
@@ -28,8 +28,8 @@
                 </div>
             </div>
 
-            <div class="mt-3 p-3" style="background: #fef2f2; border-radius: 8px; font-size: 13px;">
-                <strong>⚠️ SSRF:</strong> Try these URLs:
+            <div class="lab-note">
+                <strong>SSRF:</strong> Try these URLs:
                 <ul class="mb-0 mt-1">
                     <li><code>http://127.0.0.1:8000</code> — access the app itself</li>
                     <li><code>http://169.254.169.254/latest/meta-data/</code> — AWS metadata</li>

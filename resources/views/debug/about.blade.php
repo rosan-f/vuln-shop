@@ -11,7 +11,7 @@
 
 @section('content')
 <div class="container py-5">
-    <h1 style="font-size: 28px; font-weight: 700;">📦 Dependencies & Versions</h1>
+    <h1 style="font-size: 28px; font-weight: 700;"> Dependencies & Versions</h1>
     <p class="text-muted mb-4">Installed packages and known vulnerabilities</p>
 
     <div class="card border-0 shadow-sm" style="border-radius: 12px;">
@@ -32,16 +32,16 @@
                         <td><code>{{ $dep['version'] }}</code></td>
                         <td>
                             @if($dep['cve'] !== '-')
-                                <span style="color: #dc2626; font-size: 13px;">{{ $dep['cve'] }}</span>
+                                <span class="text-secondary small">{{ $dep['cve'] }}</span>
                             @else
                                 <span class="text-muted">-</span>
                             @endif
                         </td>
                         <td>
                             @if($dep['cve'] !== '-')
-                                <span class="badge badge-vuln badge-critical">⚠️ Vulnerable</span>
+                                <span class="badge badge-vuln badge-critical"> Vulnerable</span>
                             @else
-                                <span class="badge" style="background: #dcfce7; color: #16a34a;">OK</span>
+                                <span class="badge badge-vuln">OK</span>
                             @endif
                         </td>
                     </tr>
@@ -60,8 +60,8 @@
         </ul>
     </div>
 
-    <div class="mt-3 p-3" style="background: #fef2f2; border-radius: 8px; font-size: 13px;">
-        <strong>⚠️ A06 Vulnerable Components:</strong> This app intentionally uses outdated libraries with known CVEs for demonstration purposes.
+    <div class="lab-note">
+        <strong>A06 Vulnerable Components:</strong> This app intentionally uses outdated libraries with known CVEs for demonstration purposes.
     </div>
 </div>
 @endsection
