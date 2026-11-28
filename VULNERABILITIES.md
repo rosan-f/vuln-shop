@@ -1,166 +1,138 @@
-# Indeks Kerentanan VulnShop
+# VulnShop Vulnerability Index
 
-Dokumen ini merinci seluruh kerentanan yang diimplementasikan di **VulnShop** untuk keperluan praktikum lab keamanan siber.
-
----
+This document maps the intentionally vulnerable patterns included in VulnShop to their primary code locations and suggested mitigations. Use the examples only in an isolated training environment.
 
 ## A01 — Broken Access Control
 
-1. **IDOR Profil Pengguna** — `GET /profile/{id}`, `POST /profile/{id}`
-   - **Lokasi**: `ProfileController::show`, `ProfileController::update`
-   - **Penyebab**: Mengambil dan mengubah model `User` berdasarkan parameter URL tanpa memverifikasi sesi pengguna.
-   - **Mitigasi**: Terapkan otorisasi (policy/middleware) untuk memastikan `session('user.id') === $id`.
+1. **Profile IDOR** — `GET /profile/{id}`, `POST /profile/{id}`
+   - **Location:** `ProfileController::show`, `ProfileController::update`
+   - **Cause:** Loads and updates a user from a URL parameter without checking the signed-in user's identity.
+   - **Mitigation:** Enforce authorization with policies or middleware and verify the requested user is permitted.
 
-2. **IDOR Pesanan** — `GET /orders/{id}`
-   - **Lokasi**: `OrderController::show`
-   - **Penyebab**: Menampilkan detail pesanan milik siapa saja tanpa memeriksa `user_id`.
-   - **Mitigasi**: Filter query berdasarkan user yang sedang login.
+2. **Order IDOR** — `GET /orders/{id}`
+   - **Location:** `OrderController::show`
+   - **Cause:** Displays any order without checking its `user_id`.
+   - **Mitigation:** Scope the order query to the authenticated user.
 
-3. **Panel Admin Tanpa Autentikasi** — `GET /admin`, `GET /admin/users`, `POST /admin/users/{id}/delete`
-   - **Lokasi**: `AdminController`, `routes/web.php`
-   - **Penyebab**: Route admin tidak dilindungi middleware autentikasi maupun pengecekan `is_admin`.
-   - **Mitigasi**: Tambahkan middleware `auth` dan pengecekan role admin.
+3. **Unauthenticated admin pages** — `GET /admin`, `GET /admin/users`, `POST /admin/users/{id}/delete`
+   - **Location:** `AdminController`, `routes/web.php`
+   - **Cause:** Admin routes have no authentication or role check.
+   - **Mitigation:** Require authentication and verify an administrator role.
 
-4. **Local File Inclusion (LFI)** — `GET /pages?file=`
-   - **Lokasi**: `PageController::loadPage`
-   - **Penyebab**: Parameter `file` langsung diteruskan ke `include()` / `file_get_contents()` tanpa whitelist.
-   - **Mitigasi**: Gunakan daftar halaman yang diizinkan (allowlist) dan hindari `include` dinamis dari input user.
-
----
+4. **Local file inclusion (LFI)** — `GET /pages?file=`
+   - **Location:** `PageController::loadPage`
+   - **Cause:** Passes the `file` parameter to `include()` or `file_get_contents()` without an allowlist.
+   - **Mitigation:** Select pages from a fixed allowlist; never include a path supplied by a user.
 
 ## A02 — Cryptographic Failures
 
-5. **Hashing Password Lemah (MD5)**
-   - **Lokasi**: `User::setPasswordAttribute`, `DatabaseSeeder`, `AuthController::login`
-   - **Penyebab**: Password di-hash menggunakan `md5()` tanpa salt.
-   - **Mitigasi**: Gunakan `Hash::make()` (bcrypt/argon2).
+5. **Weak password hashing (MD5)**
+   - **Location:** `User::setPasswordAttribute`, `DatabaseSeeder`, `AuthController::login`
+   - **Cause:** Passwords are hashed with unsalted MD5.
+   - **Mitigation:** Use Laravel's `Hash::make()` with bcrypt or Argon2.
 
-6. **Kebocoran Berkas `.env`** — `GET /debug`
-   - **Lokasi**: `DebugController::env`
-   - **Penyebab**: Membaca dan menampilkan isi `.env` secara langsung.
-   - **Mitigasi**: Hapus endpoint debug dan jangan pernah mengekspos variabel lingkungan.
+6. **Exposed `.env` file** — `GET /debug`
+   - **Location:** `DebugController::env`
+   - **Cause:** Reads and displays the environment file.
+   - **Mitigation:** Remove the debug endpoint and keep environment values private.
 
-7. **Cookie Sesi Tidak Aman**
-   - **Lokasi**: `config/session.php`
-   - **Penyebab**: `'secure' => false` dan `'http_only' => false`.
-   - **Mitigasi**: Aktifkan `http_only => true`, `secure => true`, dan `same_site => 'lax'`.
+7. **Insecure session cookie settings**
+   - **Location:** `config/session.php`
+   - **Cause:** `secure` and `http_only` are disabled.
+   - **Mitigation:** Enable `http_only`, use `secure` over HTTPS, and set an appropriate `same_site` policy.
 
-8. **Token Reset Password Predictable** — `POST /forgot-password`
-   - **Lokasi**: `AuthController::forgot`
-   - **Penyebab**: Token dihasilkan dari `md5($email)`.
-   - **Mitigasi**: Gunakan `Str::random(64)` yang disimpan dengan waktu kedaluwarsa.
-
----
+8. **Predictable password reset token** — `POST /forgot-password`
+   - **Location:** `AuthController::forgot`
+   - **Cause:** Derives the token from `md5($email)`.
+   - **Mitigation:** Generate a cryptographically random token and store it with an expiration time.
 
 ## A03 — Injection
 
-9. **SQL Injection (Pencarian)** — `GET /search?q=`
-   - **Lokasi**: `ProductController::search`
-   - **Penyebab**: Interpolasi variabel `$q` langsung ke string `DB::select(...)`.
-   - **Mitigasi**: Gunakan Eloquent atau parameter binding (`DB::select("... LIKE ?", ["%$q%"])`).
+9. **SQL injection in product search** — `GET /search?q=`
+   - **Location:** `ProductController::search`
+   - **Cause:** Interpolates `$q` into a raw SQL string.
+   - **Mitigation:** Use Eloquent or parameter binding.
 
-10. **SQL Injection (Login Bypass)** — `POST /login`
-    - **Lokasi**: `AuthController::login`
-    - **Penyebab**: Query login dibangun dengan concatenation string `$email`.
-    - **Mitigasi**: Gunakan `Auth::attempt()` atau parameterized queries.
+10. **SQL injection in login** — `POST /login`
+    - **Location:** `AuthController::login`
+    - **Cause:** Builds the login query by concatenating the email input.
+    - **Mitigation:** Use Laravel authentication or parameterized queries.
 
-11. **Stored XSS** — `POST /posts/{id}/comment`, `GET /posts/{id}`
-    - **Lokasi**: `PostController::comment`, `resources/views/posts/show.blade.php`
-    - **Penyebab**: Komentar disimpan mentah dan dirender menggunakan `{!! $comment->body !!}`.
-    - **Mitigasi**: Gunakan `{{ $comment->body }}` untuk auto-escaping Blade.
+11. **Stored cross-site scripting (XSS)** — `POST /posts/{id}/comment`, `GET /posts/{id}`
+    - **Location:** `PostController::comment`, `resources/views/posts/show.blade.php`
+    - **Cause:** Stores comments as raw HTML and renders them with `{!! $comment->body !!}`.
+    - **Mitigation:** Render untrusted values with Blade's escaped `{{ $comment->body }}` syntax.
 
 12. **Reflected XSS** — `GET /greet?name=`
-    - **Lokasi**: `PageController::greet`, `resources/views/greet.blade.php`
-    - **Penyebab**: Parameter `name` dirender dengan `{!! $name !!}`.
-    - **Mitigasi**: Gunakan `{{ $name }}`.
+    - **Location:** `PageController::greet`, `resources/views/greet.blade.php`
+    - **Cause:** Renders the `name` parameter without escaping.
+    - **Mitigation:** Use Blade's escaped output syntax.
 
-13. **DOM XSS** — `/#<payload>`
-    - **Lokasi**: `resources/views/layouts/app.blade.php`
-    - **Penyebab**: `location.hash` dimasukkan langsung ke `innerHTML`.
-    - **Mitigasi**: Gunakan `textContent` alih-alih `innerHTML`.
+13. **DOM-based XSS** — URL fragment handling
+    - **Location:** `resources/views/layouts/app.blade.php`
+    - **Cause:** Writes `location.hash` into `innerHTML`.
+    - **Mitigation:** Treat URL fragments as text and use `textContent`.
 
-14. **Command Injection** — `POST /tools/ping`
-    - **Lokasi**: `ToolController::ping`
-    - **Penyebab**: Input `host` langsung digabung ke `shell_exec("ping -c 1 " . $host)`.
-    - **Mitigasi**: Validasi input sebagai IP/hostname valid dan gunakan `escapeshellarg()` atau library jaringan.
-
----
+14. **Command injection** — `POST /tools/ping`
+    - **Location:** `ToolController::ping`
+    - **Cause:** Concatenates the host input into a `shell_exec()` command.
+    - **Mitigation:** Validate input and avoid shell execution; use a safe networking library.
 
 ## A04 — Insecure Design
 
-15. **Tanpa Rate Limiting pada Login** — `POST /login`
-    - **Lokasi**: `routes/web.php`, `app/Http/Kernel.php`
-    - **Mitigasi**: Terapkan middleware `throttle:5,1`.
+15. **No login rate limiting** — `POST /login`
+    - **Location:** `routes/web.php`, `app/Http/Kernel.php`
+    - **Mitigation:** Apply Laravel's throttling middleware and add appropriate account protections.
 
-16. **Kuantitas Negatif & Kupon Berulang** — `POST /orders`
-    - **Lokasi**: `OrderController::store`
-    - **Penyebab**: `qty` tidak divalidasi `>= 1` dan kolom `used` pada kupon tidak diperiksa batasnya.
-    - **Mitigasi**: Validasi `qty >= 1` dan periksa batas pemakaian kupon.
-
----
+16. **Negative order quantities and reusable coupons** — `POST /orders`
+    - **Location:** `OrderController::store`
+    - **Cause:** Does not enforce a positive quantity or check coupon usage limits.
+    - **Mitigation:** Validate quantities and enforce coupon limits on the server.
 
 ## A05 — Security Misconfiguration
 
-17. **Debug Mode Aktif (`APP_DEBUG=true`)** — `.env`
-18. **`phpinfo()` Terbuka** — `GET /phpinfo` (`DebugController::phpinfo`)
-19. **CORS Wildcard (`*`)** — `config/cors.php`
-20. **Kredensial Default** — `admin@vulnshop.test / admin123`
-21. **Tanpa Security Headers** — Tidak ada CSP, `X-Frame-Options`, atau HSTS.
-
----
+17. **Debug mode enabled** (`APP_DEBUG=true`) — `.env`
+18. **Public `phpinfo()` output** — `GET /phpinfo`, `DebugController::phpinfo`
+19. **Wildcard CORS policy** — `config/cors.php`
+20. **Default sample credentials** — `admin@vulnshop.test / admin123`
+21. **Missing security headers** — no CSP, `X-Frame-Options`, or HSTS configuration
 
 ## A06 — Vulnerable and Outdated Components
 
-22. **Dependency Backend & Frontend Usang** — `composer.json`, `layouts/app.blade.php`, `debug/about.blade.php`
-    - `guzzlehttp/guzzle:7.4.0`
-    - `phpmailer/phpmailer:6.5.0`
-    - `jQuery 1.12.4`
-    - `Bootstrap 3.3.7` (pada `/about`)
-
----
+22. **Outdated backend and frontend dependencies**
+    - **Location:** `composer.json`, `resources/views/layouts/app.blade.php`, `resources/views/debug/about.blade.php`
+    - Examples include `guzzlehttp/guzzle 7.4.0`, `phpmailer/phpmailer 6.5.0`, jQuery `1.12.4`, and Bootstrap `3.3.7` on the dependency information page.
 
 ## A07 — Identification and Authentication Failures
 
-23. **User Enumeration** — `AuthController::login` membedakan pesan "Email tidak ditemukan" dan "Password salah".
-24. **Session Fixation** — `AuthController::login` tidak memanggil `session()->regenerate()`.
-25. **Kebijakan Password Lemah** — `AuthController::register` hanya mensyaratkan `min:1`.
-
----
+23. **User enumeration** — `AuthController::login` returns different messages for an unknown email and a wrong password.
+24. **Session fixation** — `AuthController::login` does not regenerate the session after login.
+25. **Weak password policy** — `AuthController::register` accepts passwords with a minimum length of one character.
 
 ## A08 — Software and Data Integrity Failures
 
-26. **Insecure Deserialization** — `GET /api/prefs`
-    - **Lokasi**: `ApiController::getPrefs`, `app/Helpers/FileWriter.php`
-    - **Penyebab**: Memanggil `unserialize(base64_decode($_COOKIE['prefs']))` dengan gadget class `FileWriter::__destruct()`.
-    - **Mitigasi**: Gunakan JSON (`json_decode`) dan verifikasi integritas (HMAC) jika diperlukan.
-
----
+26. **Insecure deserialization** — `GET /api/prefs`
+    - **Location:** `ApiController::getPrefs`, `app/Helpers/FileWriter.php`
+    - **Cause:** Calls `unserialize(base64_decode($_COOKIE['prefs']))` and includes a `FileWriter::__destruct()` gadget.
+    - **Mitigation:** Use JSON for data interchange and verify integrity where required.
 
 ## A09 — Security Logging and Monitoring Failures
 
-27. **Log Terbuka Tanpa Autentikasi** — `GET /logs` (`DebugController::logs`)
-28. **Gagal Login Tidak Dicatat & Tanpa Alerting** — `AuthController::login`
-
----
+27. **Public logs** — `GET /logs`, `DebugController::logs`
+28. **Failed logins are not recorded or alerted** — `AuthController::login`
 
 ## A10 — Server-Side Request Forgery (SSRF)
 
-29. **SSRF Fetch URL** — `POST /tools/fetch` (`ToolController::fetch`)
-    - **Penyebab**: Memanggil `file_get_contents($url)` tanpa validasi skema atau IP tujuan.
-30. **SSRF Webhook** — `POST /webhook` (`ToolController::webhook`)
-    - **Penyebab**: Mengirim request POST ke URL arbitrer.
+29. **URL fetch SSRF** — `POST /tools/fetch`, `ToolController::fetch`
+    - **Cause:** Calls `file_get_contents($url)` without validating the scheme or destination address.
+30. **Webhook SSRF** — `POST /webhook`, `ToolController::webhook`
+    - **Cause:** Sends a POST request to a user-supplied URL.
 
----
+## Additional Vulnerabilities
 
-## Kerentanan Tambahan
-
-31. **Unrestricted File Upload** — `POST /upload` (`UploadController::upload`)
-    - Menerima semua ekstensi dan menyimpan langsung ke `public/uploads/`.
-32. **Mass Assignment** — `POST /register` (`User::$guarded = []`)
-    - Parameter `is_admin=1` dapat disisipkan saat registrasi.
-33. **CSRF Dinonaktifkan** — `POST /transfer` (`VerifyCsrfToken::$except`)
-34. **Open Redirect** — `GET /redirect?url=` (`RedirectController::go`)
-35. **XXE (XML External Entity)** — `POST /api/import` (`ApiController::import`)
-    - Menggunakan `LIBXML_NOENT | LIBXML_DTDLOAD`.
-36. **Host Header Injection** — `POST /forgot-password` (`AuthController::forgot`)
-    - Menggunakan `$request->header('Host')` untuk menyusun tautan reset password.
+31. **Unrestricted file upload** — `POST /upload`, `UploadController::upload` accepts arbitrary extensions and stores files under `public/uploads/`.
+32. **Mass assignment** — `POST /register`, `User::$guarded = []` allows unexpected fields to be submitted.
+33. **Disabled CSRF protection** — `POST /transfer`, `VerifyCsrfToken::$except` excludes the route.
+34. **Open redirect** — `GET /redirect?url=`, `RedirectController::go` redirects to a user-supplied destination.
+35. **XML external entity (XXE)** — `POST /api/import`, `ApiController::import` enables `LIBXML_NOENT | LIBXML_DTDLOAD`.
+36. **Host header injection** — `POST /forgot-password`, `AuthController::forgot` uses the request's `Host` header to build a reset URL.
