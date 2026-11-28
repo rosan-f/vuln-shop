@@ -19,4 +19,4 @@ RUN mkdir -p storage/logs storage/framework/sessions storage/framework/views sto
 
 EXPOSE 8000
 
-CMD php artisan migrate --seed --force 2>/dev/null; php artisan serve --host=0.0.0.0 --port=8000
+CMD sh -c "until php artisan migrate --force; do echo 'Waiting for DB...'; sleep 2; done && php artisan db:seed --force 2>/dev/null || true && php artisan serve --host=0.0.0.0 --port=8000"

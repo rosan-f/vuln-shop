@@ -10,6 +10,7 @@
 !/storage/framework/sessions/.gitkeep
 /storage/framework/views/*
 !/storage/framework/views/.gitkeep
+/bootstrap/cache/*.php
 .phpunit.result.cache
 .DS_Store
 Thumbs.db
