@@ -20,7 +20,7 @@ class UploadController extends Controller
     public function upload(Request $request)
     {
         if (!$request->hasFile('file')) {
-            return back()->with('error', 'Pilih file untuk diunggah!');
+            return back()->with('error', 'Choose a file to upload.');
         }
 
         $file = $request->file('file');
@@ -37,6 +37,6 @@ class UploadController extends Controller
             'user_id' => $userId,
         ]);
 
-        return back()->with('success', "File '$filename' berhasil diunggah!");
+        return back()->with('success', "File '$filename' has been uploaded.");
     }
 }

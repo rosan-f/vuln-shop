@@ -11,7 +11,7 @@ class TransferController extends Controller
     {
         $user = session('user');
         if (!$user) {
-            return redirect('/login')->with('error', 'Silakan login terlebih dahulu');
+            return redirect('/login')->with('error', 'Please log in first.');
         }
         // Refresh balance
         $currentUser = DB::table('users')->where('id', $user['id'])->first();
@@ -36,17 +36,17 @@ class TransferController extends Controller
         $recipient = DB::table('users')->where('email', $to)->first();
 
         if (!$recipient) {
-            return back()->with('error', 'Penerima tidak ditemukan');
+            return back()->with('error', 'Recipient not found.');
         }
 
         if ($sender->balance < $amount) {
-            return back()->with('error', 'Saldo tidak mencukupi');
+            return back()->with('error', 'Insufficient balance.');
         }
 
         // Direct DB update - no transaction safety
         DB::table('users')->where('id', $user['id'])->decrement('balance', $amount);
         DB::table('users')->where('id', $recipient->id)->increment('balance', $amount);
 
-        return back()->with('success', "Transfer $amount berhasil ke {$recipient->email}!");
+        return back()->with('success', "Transferred $amount to {$recipient->email}.");
     }
 }

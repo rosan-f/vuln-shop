@@ -35,6 +35,6 @@ class PostController extends Controller
             'body' => $request->input('body'), // Raw input stored
         ]);
 
-        return back()->with('success', 'Komentar berhasil ditambahkan!');
+        return back()->with('success', 'Your comment has been added.');
     }
 }

@@ -13,6 +13,11 @@ class PageController extends Controller
         return view('home', compact('products', 'posts'));
     }
 
+    public function guide()
+    {
+        return view('guide');
+    }
+
     /**
      * Reflected XSS - renders user input without escaping.
      */

@@ -54,6 +54,6 @@ class OrderController extends Controller
             'status' => 'pending',
         ]);
 
-        return redirect("/orders/{$order->id}")->with('success', 'Pesanan berhasil dibuat!');
+        return redirect("/orders/{$order->id}")->with('success', 'Your order has been placed.');
     }
 }

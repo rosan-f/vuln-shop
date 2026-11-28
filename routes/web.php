@@ -17,6 +17,7 @@ use App\Http\Controllers\LabController;
 
 // Public pages
 Route::get('/', [PageController::class, 'home']);
+Route::get('/guide', [PageController::class, 'guide']);
 Route::get('/greet', [PageController::class, 'greet']);
 Route::get('/pages', [PageController::class, 'loadPage']);
 

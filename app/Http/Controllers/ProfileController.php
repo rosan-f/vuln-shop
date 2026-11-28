@@ -23,6 +23,6 @@ class ProfileController extends Controller
     {
         $user = User::findOrFail($id);
         $user->update($request->only(['name', 'email']));
-        return back()->with('success', 'Profil berhasil diperbarui!');
+        return back()->with('success', 'Your profile has been updated.');
     }
 }

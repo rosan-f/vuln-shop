@@ -27,7 +27,7 @@ class AuthController extends Controller
         $emailCheck = DB::select("SELECT * FROM users WHERE email = '$email'");
 
         if (empty($emailCheck)) {
-            return back()->with('error', 'Email tidak ditemukan / Email not found')->withInput();
+            return back()->with('error', 'Email not found.')->withInput();
         }
 
         // SQL injection vulnerable login query
@@ -39,7 +39,7 @@ class AuthController extends Controller
             return redirect('/');
         }
 
-        return back()->with('error', 'Password salah / Password is incorrect')->withInput();
+            return back()->with('error', 'Password is incorrect.')->withInput();
     }
 
     public function registerForm()
@@ -64,7 +64,7 @@ class AuthController extends Controller
         $user = User::create($request->all());
 
         session(['user' => $user->toArray()]);
-        return redirect('/')->with('success', 'Registrasi berhasil!');
+        return redirect('/')->with('success', 'Your account has been created.');
     }
 
     public function logout()
@@ -88,7 +88,7 @@ class AuthController extends Controller
         $user = DB::table('users')->where('email', $email)->first();
 
         if (!$user) {
-            return back()->with('error', 'Email tidak ditemukan');
+            return back()->with('error', 'Email not found.');
         }
 
         // Predictable reset token
@@ -98,6 +98,6 @@ class AuthController extends Controller
         $host = $request->header('Host', 'localhost:8000');
         $resetUrl = "http://$host/reset-password?token=$token&email=$email";
 
-        return back()->with('success', "Link reset password telah dikirim: $resetUrl");
+        return back()->with('success', "Password reset link: $resetUrl");
     }
 }
